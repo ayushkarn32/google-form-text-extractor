@@ -23,9 +23,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // The extraction function runs in the context of the active tab
   function extractFromGoogleForm() {
     const results = [];
+
     const questionElements = document.querySelectorAll('div[role="listitem"]');
 
     if (questionElements.length === 0) {
@@ -33,25 +33,62 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     questionElements.forEach((questionEl) => {
-      const questionTextEl = questionEl.querySelector(
-        'div[role="heading"] span span'
-      );
-
-      const questionTextDescEl = questionEl.querySelector(
-        'div[role="heading"] ~ div span'
-      );
+      let questionTextEl = questionEl.querySelector('div[role="heading"] span');
 
       const questionText = questionTextEl
         ? questionTextEl.innerText.trim()
         : "Unknown Question";
 
-      const questionTextDesc = questionTextDescEl
-        ? questionTextDescEl.innerText.trim()
-        : "";
+      // Find description: look for any sibling div after the heading that contains text
+      const headingEl = questionEl.querySelector('div[role="heading"]');
+      let questionTextDesc = "";
 
-      const finalQuestion = questionText + questionTextDesc;
+      if (headingEl) {
+        const nextSiblings = headingEl.parentElement.querySelectorAll(
+          'div[role="heading"] ~ div'
+        );
+        if (nextSiblings.length > 0) {
+          for (let sibling of nextSiblings) {
+            const text = sibling.innerText.trim();
+            if (text && !text.match(/^(We use|Yes|No|Other|Other:)/)) {
+              questionTextDesc = text;
+              break;
+            }
+          }
+        }
+      }
 
-      results.push({ question: finalQuestion });
+      const finalQuestion =
+        questionText + (questionTextDesc ? " " + questionTextDesc : "");
+
+      const options = [];
+
+      const radioButtons = questionEl.querySelectorAll('div[role="radio"]');
+      if (radioButtons.length > 0) {
+        radioButtons.forEach((radio) => {
+          const label = radio.getAttribute("aria-label");
+          if (label && label !== "Other response") {
+            options.push(label);
+          }
+        });
+      }
+
+      const checkboxes = questionEl.querySelectorAll('div[role="checkbox"]');
+      if (checkboxes.length > 0) {
+        checkboxes.forEach((checkbox) => {
+          const label = checkbox.getAttribute("aria-label");
+          if (label && label !== "Other response") {
+            options.push(label);
+          }
+        });
+      }
+
+      const resultObj = { question: finalQuestion };
+      if (options.length > 0) {
+        resultObj.options = options;
+      }
+
+      results.push(resultObj);
     });
 
     return results;
