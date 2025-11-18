@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Text Reader Extension</title>
+    <style>
+        body {
+            width: 600px;
+            font-family: Arial, sans-serif;
+            padding: 10px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            margin-bottom: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .export-button {
+            background-color: #008CBA;
+            margin-top: 10px;
+        }
+
+        .export-button:hover {
+            background-color: #007399;
+        }
+
+        #dataContainer {
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow: scroll;
+            max-width: 200px;
+        }
+
+        .qa-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-left: 4px solid #4CAF50;
+            background-color: #f9f9f9;
+        }
+
+        .qa-item strong {
+            color: #333;
+        }
+
+        .question {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .description {
+            color: #555;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .loading {
+            color: #666;
+            text-align: center;
+        }
+
+        .status {
+            padding: 8px;
+            margin-top: 10px;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <h3>Google Sheet Data Extractor</h3>
+    <button id="extractBtn">Extract Questions</button>
+
+    <pre id="output"></pre>
+
+    <div id="status" class="status"></div>
+    <div id="dataContainer" style="display: none;"></div>
+
+    <button id="exportBtn" class="export-button">Find Answers</button>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
